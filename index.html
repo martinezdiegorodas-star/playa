@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Valones - Juego Mejorado</title>
+<style>
+:root{--accent:#ffd166;--panel:rgba(255,255,255,0.06);font-family:Inter,system-ui,Arial,sans-serif}
+html,body{height:100%;margin:0;background:#0b1020;color:#fff;display:flex;align-items:center;justify-content:center}
+#gameWrap{width:980px;max-width:98vw;border-radius:12px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,0.7)}
+canvas{display:block;background:#000;width:100%;height:640px;touch-action:none}
+#ui{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--panel)}
+button{background:var(--accent);border:none;padding:8px 12px;border-radius:8px;font-weight:700;cursor:pointer}
+.small{font-size:13px;color:#ddd}
+#msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:50;color:#fff;font-size:22px;text-align:center;padding:18px;background:rgba(0,0,0,0.7);border-radius:10px;display:none}
+</style>
+</head>
+<body>
+<div id="gameWrap">
+<div id="ui">
+<div>
+<div style="font-weight:700">Valones - Juego</div>
+<div class="small">Nivel: <span id="level">1</span> • Puntos: <span id="score">0</span> • Vidas: <span id="lives">3</span></div>
+</div>
+<div style="display:flex;gap:10px;align-items:center">
+<button id="startBtn">Iniciar</button>
+<div class="small">Flechas = mover • Espacio = saltar • Z = disparar</div>
+</div>
+</div>
+<div style="position:relative">
+<canvas id="canvas" width="980" height="640"></canvas>
+<div id="msg"></div>
+</div>
+</div>
+
+
+<script>
+/* Juego "Valones" mejorado
+- Disparos (Z)
+- Animaciones (simuladas con sprites dibujadas en offscreen canvas)
+- Power-ups: Escudo (invulnerable 4s), Doble puntos (5s)
+- IA mejorada: enemigos con patrones, enemigos voladores, jefe por cada 3 niveles
+- Sistema de niveles y fondos distintos
+*/
+
+
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+let keys = {}, running=false, gameState='menu';
+let levelIndex = 0, score=0, lives=3, timeElapsed=0, spawnTimer=0;
+const ui = {levelEl:document.getElementById('level'),scoreEl:document.getElementById('score'),livesEl:document.getElementById('lives'),msg:document.getElementById('msg'),startBtn:document.getElementById('startBtn')};
+
+
+// --- Niveles ---
+const LEVELS = [
+{name:'Pueblo Dorado',target:12,spawnRate:1.3,enemySpeed:1.4,bg:bgPueblo},
+{name:'Ciudad Neón',target:30,spawnRate:1.0,enemySpeed:2.1,bg:bgNeon},
+{name:'Bosque Pixel',target:55,spawnRate:0.85,enemySpeed:2.8,bg:bgBosque},
+{name:'Cielo Estelar',target:90,spawnRate:0.65,enemySpeed:3.6,bg:bgCielo}
+];
+
+
+// --- Player ---
+const player = {x:120,y:H-80,w:40,h:52,vx:0,vy:0,speed:4.5,onGround:true,flip:false,frames:[],frameIndex:0,frameTimer:0,fireCooldown:0,shield:0,doublePoints:0};
+
+
+// --- Entities ---
+let enemies = [], bullets = [], powerups = [], bosses = [];
+
+
+// --- Sprites (offscreen generated) ---
+function makePlayerFrames(){
+const frames = [];
+for(let i=0;i<4;i++){
+const c = document.createElement('canvas'); c.width=64; c.height=64; const cx = c.getContext('2d');
+</html>
